@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>킁킁</title>
+<style>
+:root{
+  --ny-bg:#fff;
+  --ny-fg:#111;
+  --ny-paper:#f4f5f2;
+  --ny-line:#d8dad5;
+  --ny-muted:#777d77;
+  box-sizing:border-box;
+}
+*{box-sizing:border-box}
+
+/* Luvinfo의 PC 자동 랩퍼가 전체 화면을 자르지 않도록 함 */
+.li-outer,
+.li-wrap{
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+}
+
+html,body{
+  width:100%!important;
+  height:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:var(--ny-bg)!important;
+}
+body{
+  color:var(--ny-fg);
+  font-family:"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+}
+
+#ny-universe-root{
+  position:fixed!important;
+  top:0!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:auto!important;
+  transform:translateX(-50%)!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:560px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:var(--ny-bg)!important;
+}
+
+#ny-left-panel{
+  position:absolute!important;
+  inset:0 auto 0 0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  width:50vw!important;
+  height:100%!important;
+  padding:0 0 0 clamp(24px,3.5vw,48px)!important;
+  background:var(--ny-bg)!important;
+}
+
+#ny-brand{
+  position:absolute!important;
+  z-index:3!important;
+  top:40px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  margin:0!important;
+  color:#fff!important;
+  mix-blend-mode:difference;
+  font-family:"Arial Black","Helvetica Neue","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif!important;
+  font-size:clamp(28px,3.4vw,46px)!important;
+  font-weight:900!important;
+  line-height:.9!important;
+  letter-spacing:-.08em!important;
+  text-decoration:none!important;
+  white-space:nowrap!important;
+}
+
+#ny-main-menu{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  gap:10px!important;
+  margin:0!important;
+  padding:0!important;
+}
+#ny-main-menu button{
+  display:inline-block!important;
+  width:auto!important;
+  margin:0!important;
+  padding:2px 0!important;
+  color:var(--ny-fg)!important;
+  background:none!important;
+  border:0!important;
+  border-bottom:1px solid transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  font:inherit!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:.12em!important;
+  text-align:left!important;
+  text-decoration:none!important;
+  text-transform:uppercase!important;
+  white-space:nowrap!important;
+  cursor:pointer!important;
+}
+#ny-main-menu button:hover,
+#ny-main-menu button:focus-visible,
+#ny-main-menu button.ny-active{
+  border-bottom-color:currentColor!important;
+  outline:none!important;
+}
+
+#ny-right-panel{
+  position:absolute!important;
+  z-index:1!important;
+  inset:0 0 0 auto!important;
+  display:block!important;
+  width:50vw!important;
+  max-width:none!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#fff!important;
+}
+
+#ny-landscape-image{
+  position:absolute!important;
+  inset:0!important;
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  object-fit:cover!important;
+  object-position:50% 50%!important;
+}
+
+#ny-content-view{
+  position:absolute!important;
+  inset:0!important;
+  display:none!important;
+  width:100%!important;
+  height:100%!important;
+  padding:clamp(54px,7vh,86px) clamp(30px,5vw,82px) clamp(28px,5vh,54px)!important;
+  overflow:hidden!important;
+  color:#20231f!important;
+  background:var(--ny-paper)!important;
+}
+#ny-right-panel.ny-content-open #ny-landscape-image{display:none!important}
+#ny-right-panel.ny-content-open #ny-content-view{display:block!important}
+
+#ny-content-view .ny-content-page{
+  display:none!important;
+  width:100%!important;
+  height:100%!important;
+  padding:0 10px 30px 0!important;
+  overflow:auto!important;
+  color:#252824!important;
+  scrollbar-width:thin;
+  scrollbar-color:#b9bdb7 transparent;
+}
+#ny-content-view .ny-content-page.ny-active{display:block!important}
+#ny-content-view .ny-page-inner{
+  width:100%!important;
+  max-width:620px!important;
+  margin:0 auto!important;
+}
+#ny-content-view .ny-decorated-page .ny-page-inner{
+  display:flex!important;
+  flex-direction:column!important;
+  min-height:100%!important;
+}
+#ny-content-view .ny-page-heading{
+  margin:0 0 30px!important;
+  padding:0 0 13px!important;
+  border-bottom:1px solid var(--ny-line)!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:.18em!important;
+  text-transform:uppercase!important;
+}
+#ny-content-view .ny-copy{
+  margin:0!important;
+  padding:0!important;
+  color:#252824!important;
+  font-family:"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;
+  font-size:15px!important;
+  font-weight:400!important;
+  line-height:1.9!important;
+  letter-spacing:.015em!important;
+  text-align:left!important;
+  word-break:break-word!important;
+}
+#ny-content-view .ny-copy p{
+  margin:0 0 16px!important;
+}
+#ny-content-view .ny-page-deco{
+  flex:0 0 auto!important;
+  align-self:flex-end!important;
+  margin-top:auto!important;
+  padding-top:24px!important;
+}
+#ny-content-view .ny-page-deco img{
+  display:block!important;
+  width:clamp(108px,9vw,132px)!important;
+  max-width:100%!important;
+  height:auto!important;
+  margin:0!important;
+  border:0!important;
+}
+#ny-content-view .ny-profile-line{
+  display:flex!important;
+  align-items:baseline!important;
+  gap:9px!important;
+  margin:0 0 24px!important;
+}
+#ny-content-view .ny-profile-name{
+  font-family:"Arial Black","Helvetica Neue","Noto Sans KR","Apple SD Gothic Neo",Arial,sans-serif!important;
+  font-size:25px!important;
+  font-weight:900!important;
+  letter-spacing:-.06em!important;
+}
+#ny-content-view .ny-handle{
+  color:var(--ny-muted)!important;
+  font-size:12px!important;
+  font-weight:600!important;
+  letter-spacing:.05em!important;
+}
+#ny-content-view .ny-rule{
+  width:100%!important;
+  height:0!important;
+  margin:25px 0 28px!important;
+  padding:0!important;
+  border:0!important;
+  border-top:1px solid var(--ny-line)!important;
+}
+#ny-content-view .ny-section-label{
+  margin:0 0 22px!important;
+  font-size:12px!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  letter-spacing:.08em!important;
+}
+#ny-content-view .ny-list-row{
+  display:grid!important;
+  grid-template-columns:minmax(82px,auto) 1fr!important;
+  column-gap:14px!important;
+  margin:0 0 12px!important;
+}
+#ny-content-view .ny-list-row .ny-handle{font-size:13px!important}
+#ny-content-view .ny-empty-page{
+  min-height:100%!important;
+}
+
+/* 홈페이지로 연결되는 긴 이미지 배너 */
+#ny-banner-slot{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  width:100%!important;
+  min-height:0!important;
+}
+#ny-banner-slot a{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  overflow:hidden!important;
+  color:inherit!important;
+  text-decoration:none!important;
+  transition:opacity .18s ease!important;
+}
+#ny-banner-slot a:hover{opacity:.88!important}
+#ny-banner-slot a:focus-visible{
+  outline:2px solid #252824!important;
+  outline-offset:4px!important;
+}
+#ny-banner-slot img{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:3 / 1!important;
+  margin:0!important;
+  border:0!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+#ny-banner-slot a.ny-banner-orbit img{
+  transform:scale(1.12)!important;
+  transform-origin:50% 46%!important;
+  object-position:50% 46%!important;
+}
+
+@media (max-width:768px){
+  html,body{height:auto!important;min-height:100%!important;overflow:auto!important}
+  #ny-universe-root{
+    position:relative!important;
+    top:auto!important;
+    left:auto!important;
+    transform:none!important;
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:100vh!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+  }
+  #ny-right-panel,#ny-left-panel{
+    position:relative!important;
+    inset:auto!important;
+    width:100%!important;
+  }
+  #ny-right-panel{
+    order:-1!important;
+    height:62vh!important;
+    height:62dvh!important;
+    flex:0 0 62dvh!important;
+  }
+  #ny-left-panel{height:auto!important;align-items:flex-start!important;padding:36px 28px 48px!important}
+  #ny-brand{top:calc(62dvh - 64px)!important;left:28px!important;transform:none!important;font-size:34px!important}
+  #ny-main-menu{width:100%!important;gap:0!important;margin-top:20px!important}
+  #ny-main-menu button{
+    display:block!important;
+    width:100%!important;
+    padding:18px 0!important;
+    border-bottom:1px solid rgba(17,17,17,.14)!important;
+    font-size:14px!important;
+  }
+  #ny-main-menu button.ny-active{padding-left:10px!important}
+  #ny-content-view{padding:42px 28px 26px!important}
+  #ny-content-view .ny-page-heading{margin-bottom:22px!important}
+  #ny-content-view .ny-copy{font-size:14px!important;line-height:1.8!important}
+  #ny-content-view .ny-list-row{grid-template-columns:1fr!important;row-gap:2px!important;margin-bottom:16px!important}
+}
+
+
+/* 프로필 및 페어 이미지, 이미지형 메인 링크 */
+#ny-brand.ny-brand-image-link{
+  width:clamp(94px,7.5vw,122px)!important;
+  height:auto!important;
+  font-size:0!important;
+  line-height:0!important;
+  letter-spacing:0!important;
+  mix-blend-mode:normal!important;
+}
+#ny-brand .ny-brand-logo{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  margin:0!important;
+  object-fit:contain!important;
+}
+#ny-brand.ny-brand-image-link:hover{transform:translateX(-50%) scale(1.03)!important}
+.ny-about-inline-art{
+  display:block!important;
+  width:min(70%,340px)!important;
+  height:auto!important;
+  margin:15px 0 3px!important;
+  object-fit:contain!important;
+}
+.ny-pair-copy{
+  padding-bottom:128px!important;
+}
+.ny-pair-tag{
+  margin:0 0 15px!important;
+  font-size:13px!important;
+  font-weight:400!important;
+}
+.ny-pair-visual{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:3 / 2!important;
+  margin:0 0 20px!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.ny-pair-title{
+  margin:0 0 8px!important;
+  font-size:17px!important;
+  font-weight:800!important;
+}
+.ny-pair-meta{
+  margin:0 0 9px!important;
+  font-size:14px!important;
+  font-weight:400!important;
+}
+@media (max-width:768px){
+  #ny-brand.ny-brand-image-link{
+    top:calc(62dvh - 86px)!important;
+    left:24px!important;
+    width:92px!important;
+    transform:none!important;
+  }
+  #ny-brand.ny-brand-image-link:hover{transform:scale(1.03)!important}
+  .ny-about-inline-art{width:min(82%,300px)!important}
+  .ny-pair-copy{padding-bottom:112px!important}
+}
+</style>
+</head>
+<body>
+<main id="ny-universe-root">
+  <a id="ny-brand" class="ny-brand-image-link" href="#home" aria-label="메인 사진 화면으로 돌아가기">
+      <img class="ny-brand-logo" src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848675499_0.webp?alt=media&token=32ff3a14-e1ce-4a0c-8445-cfaa1d3f0f38" alt="메인으로 돌아가기">
+    </a>
+
+  <section id="ny-left-panel">
+    <nav id="ny-main-menu" aria-label="메인 메뉴">
+      <button type="button" data-section="about" data-title="About me">About me</button>
+      <button type="button" data-section="pair" data-title="Pair">Pair</button>
+      <button type="button" data-section="list" data-title="List">List</button>
+      <button type="button" data-section="banner" data-title="Banner">Banner</button>
+    </nav>
+  </section>
+
+  <section id="ny-right-panel" aria-live="polite">
+    <img id="ny-landscape-image" src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848676976_1.webp?alt=media&token=11a8f8a2-72f5-4ef2-94ca-a90583d5a50d" alt="크리스마스 모자를 쓴 흰색 캐릭터">
+
+    <div id="ny-content-view" aria-hidden="true">
+      <article class="ny-content-page ny-decorated-page" data-page="about">
+        <div class="ny-page-inner">
+          <h2 class="ny-page-heading">About me</h2>
+          <div class="ny-copy">
+            <div class="ny-profile-line">
+              <strong class="ny-profile-name">킁킁</strong>
+              <span class="ny-handle">@ip0a7</span>
+            </div>
+            <img class="ny-about-inline-art" src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848682770_0.png?alt=media&token=555b63fe-f322-4079-b54b-8d31d2b51634" alt="클로버 사이의 강아지 그림">
+
+            <hr class="ny-rule">
+            <h3 class="ny-section-label">[#킁킁아놀자]</h3>
+
+            <p>성인 여성. AI채팅 계정. OPEN.</p>
+            <p>HL, GL 위주로 플레이하나 트친 드림의 경우 가리지 않고 다 잘 봅니다.</p>
+            <p>트친 드림 보는 거 좋아하고 로그 읽는 거 정말 좋아합니다.</p>
+            <p>트친이랑 대화하는 걸 너무 사랑합니다...///</p>
+            <p>맘찍이 많습니다.</p>
+            <p>제 메인 장르를 제외하고는 1T1D 가능합니다.</p>
+          </div>
+          <div class="ny-page-deco" aria-hidden="true">
+            <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848683695_1.png?alt=media&token=3a16bf10-ce0e-4275-8d34-e880f78acfdd" alt="">
+          </div>
+        </div>
+      </article>
+
+      <article class="ny-content-page ny-decorated-page" data-page="pair">
+        <div class="ny-page-inner">
+          <h2 class="ny-page-heading">Pair</h2>
+          <div class="ny-copy ny-pair-copy">
+            <p class="ny-pair-tag">[#중딩아놀자]</p>
+            <img class="ny-pair-visual" src="https://pbs.twimg.com/media/HWrWUTva4AAQmdo?format=jpg&name=large" alt="에티엔과 카미유 페어 그림">
+            <p class="ny-pair-title"><strong>T&amp;U</strong></p>
+            <p class="ny-pair-meta">발크루아의 아이들, Homesickness - 에티엔 모로</p>
+            <p class="ny-pair-meta">에티엔 X 카미유 (HL 페어)</p>
+          </div>
+            <hr class="ny-rule">
+<div class="ny-copy ny-pair-copy">
+            <p class="ny-pair-tag">[#중딩아놀자]</p>
+            <img class="ny-pair-visual" src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2F1797351920062_image.webp?alt=media&token=03d615cb-7141-4a1a-9502-40d97da9babc" alt="도화샬 페어 짤">
+            <p class="ny-pair-title"><strong>도화샬</strong></p>
+            <p class="ny-pair-meta">신세계 - 도희</p>
+            <p class="ny-pair-meta">도희 X 샬롬 (GL 페어)</p>
+          </div>
+          <div class="ny-page-deco" data-deco-page="pair" aria-hidden="true">
+            <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848685708_3.png?alt=media&token=ea0ed0c8-1e96-4e18-9e22-1bcc49a69cc7" alt="">
+          </div>
+        </div>
+      </article>
+
+      <article class="ny-content-page ny-decorated-page" data-page="list">
+        <div class="ny-page-inner">
+          <h2 class="ny-page-heading">List</h2>
+          <div class="ny-copy">
+            <h3 class="ny-section-label">[배려리스트]</h3>
+            <p>킁랑하는 페어가 있어서 더이상 받지 않습니다.</p>
+
+            <div class="ny-list-row"><span class="ny-handle">SERAPHIX</span><span>스펙터, 에테르, 이브, 카니발</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@ohnyu</span><span>서유준, 지한울, 차재현, 토시유키</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@kit</span><span>임찬희, 비우주, 표유리</span></div>
+            <div class="ny-list-row"><span class="ny-handle">서울에 용이 너무 많아</span><span>스파인</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@happymeal</span><span>나단엘</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@odetowinter</span><span>조한결</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@qwerty</span><span>5</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@CherryMango</span><span>바이브, 신드롬, 아모레, 오버로드, 이카로스</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@RidG</span><span>사울</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@GabuU_y</span><span>라파엘, 레오, 에토레, 오스카, 에티엔</span></div>
+            <div class="ny-list-row"><span class="ny-handle">PRISM</span><span>더즈, 클롯</span></div>
+            <div class="ny-list-row"><span class="ny-handle">EOC</span><span>마에스트로</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@Newcntry</span><span>드라이, 아벨</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@ulsae</span><span>사</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@meowmoon</span><span>주세페</span></div>
+            <div class="ny-list-row"><span class="ny-handle">@TP</span><span>요우</span></div>
+            <hr class="ny-rule">
+            <p>그외에도 비공개적으로 배려하고 있는 캐가 있어서 안 찾아갈 수 있습니다.</p>
+          </div>
+          <div class="ny-page-deco" data-deco-page="list" aria-hidden="true">
+            <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848686189_4.png?alt=media&token=a9041ab1-3f09-4567-b6d4-1f02ca987500" alt="">
+          </div>
+        </div>
+      </article>
+
+      <article class="ny-content-page ny-decorated-page" data-page="banner">
+        <div class="ny-page-inner">
+          <h2 class="ny-page-heading">Banner</h2>
+          <div id="ny-banner-slot" aria-label="홈페이지 배너 목록">
+            <a class="ny-banner-item" href="https://543554k.luv3r.me/" target="_blank" rel="noopener noreferrer" title="새싹" aria-label="새싹 홈페이지 열기">
+              <img src="https://pbs.twimg.com/media/HXUp95caIAAtp3r?format=jpg&name=small" alt="새싹 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://pad0.luv3r.me/" target="_blank" rel="noopener noreferrer" title="n_n" aria-label="n_n 홈페이지 열기">
+              <img src="https://pbs.twimg.com/media/HXFXxOLa0AAjWCL?format=jpg&name=large" alt="n_n 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/ufo" target="_blank" rel="noopener noreferrer" title="키쮸" aria-label="키쮸 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848687261_6.jpg?alt=media&token=4dc0a008-a3a6-44ce-bfc2-1ccf2b65f690" alt="키쮸 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/seomir" target="_blank" rel="noopener noreferrer" title="초꼬" aria-label="초꼬 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848688009_7.jpg?alt=media&token=8094bc34-f8e5-4c70-b3f9-60af59ede693" alt="초꼬 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://lovesomedear.carrd.co/" target="_blank" rel="noopener noreferrer" title="유성" aria-label="유성 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848689013_8.webp?alt=media&token=49f2111a-8aa8-4b3c-b0bc-9528af1043bc" alt="유성 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/ion" target="_blank" rel="noopener noreferrer" title="이해" aria-label="이해 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848689845_9.jpg?alt=media&token=57f99073-38f9-4015-8bfb-a4c0968e7e7f" alt="이해 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item ny-banner-orbit" href="https://chung.luv3r.me/" target="_blank" rel="noopener noreferrer" title="궤도" aria-label="궤도 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848691590_10.webp?alt=media&token=b2b9a9af-b80e-4cbb-bf24-e7b3681794da" alt="궤도 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/synchronicity" target="_blank" rel="noopener noreferrer" title="뽀리" aria-label="뽀리 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848692346_11.jpg?alt=media&token=a66a1dea-5165-44ea-97d2-e4fb860d8435" alt="뽀리 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://jihanull.luv3r.me/" target="_blank" rel="noopener noreferrer" title="누룽지" aria-label="누룽지 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848693113_12.jpg?alt=media&token=76ab15f2-3e31-4783-9585-8cebb1025c82" alt="누룽지 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://xn--p89a693ct1i.love/" target="_blank" rel="noopener noreferrer" title="조한결" aria-label="조한결 홈페이지 열기">
+              <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848695415_14.png?alt=media&token=c8288d3b-3f84-401a-bc69-667e898e89f4" alt="조한결 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/lacatena" target="_blank" rel="noopener noreferrer" title="뢈카테나" aria-label="뢈푸스 홈페이지 열기">
+              <img src="https://pbs.twimg.com/media/HWqrEzAbQAAWCEZ?format=jpg&name=4096x4096" alt="뢈푸스 홈페이지 배너" decoding="async">
+            </a>
+            <a class="ny-banner-item" href="https://luvinfo.me/resonance" target="_blank" rel="noopener noreferrer" title="뢈카테나" aria-label="뢈푸스 홈페이지 열기">
+              <img src="https://pbs.twimg.com/media/HXUWnnYbIAA6Ud9?format=jpg&name=240x240" alt="유연님 홈페이지 배너" decoding="async">
+            </a>
+          </div>
+          <div class="ny-page-deco" data-deco-page="banner" aria-hidden="true">
+            <img src="https://firebasestorage.googleapis.com/v0/b/lovelog-cc579.firebasestorage.app/o/tsites%2Funiverse%2Fdimg_1793848696128_15.png?alt=media&token=d72f868a-b6fb-4122-b9ec-1ebf63913e75" alt="">
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var rightPanel=document.getElementById('ny-right-panel');
+  var contentView=document.getElementById('ny-content-view');
+  var brand=document.getElementById('ny-brand');
+  var buttons=[].slice.call(document.querySelectorAll('#ny-main-menu button[data-section]'));
+  var pages=[].slice.call(document.querySelectorAll('#ny-content-view .ny-content-page[data-page]'));
+  var currentSection='';
+
+  function openPage(button){
+    currentSection=button.getAttribute('data-section');
+    rightPanel.classList.add('ny-content-open');
+    contentView.setAttribute('aria-hidden','false');
+    buttons.forEach(function(item){item.classList.toggle('ny-active',item===button)});
+    pages.forEach(function(page){page.classList.toggle('ny-active',page.getAttribute('data-page')===currentSection)});
+    if(window.innerWidth<=768){rightPanel.scrollIntoView({behavior:'smooth',block:'start'})}
+  }
+
+  function showPhoto(){
+    currentSection='';
+    rightPanel.classList.remove('ny-content-open');
+    contentView.setAttribute('aria-hidden','true');
+    buttons.forEach(function(item){item.classList.remove('ny-active')});
+    pages.forEach(function(page){page.classList.remove('ny-active')});
+  }
+
+  buttons.forEach(function(button){
+    button.addEventListener('click',function(){openPage(button)});
+  });
+  brand.addEventListener('click',function(event){event.preventDefault();showPhoto()});
+  document.addEventListener('keydown',function(event){
+    if(event.key==='Escape'&&currentSection)showPhoto();
+  });
+})();
+</script>
+</body>
+</html>
